@@ -13,7 +13,6 @@ BEN_LABEL_MAP_FILE = "beneficiary_labels.csv"
 AADHAAR_DB_FILE = "aadhaar_data.csv"
 USER_FEEDBACK_FILE = "user_feedback.csv"
 
-ADMIN_PHONE_NUMBER = '+917774957508'
 
 # === Helper Functions ===
 

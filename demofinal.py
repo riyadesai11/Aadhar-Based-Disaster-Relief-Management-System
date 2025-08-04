@@ -20,7 +20,6 @@ BEN_MODEL_FILE = "ben_model.yml"
 BEN_LABEL_MAP_FILE = "ben_label_map.npy"
 ADMIN_SCAM_PASS = "admin@1074"
 
-ADMIN_PHONE = '+917774957508'
 
 os.makedirs(ADMIN_FACE_DIR, exist_ok=True)
 os.makedirs(BENEFICIARY_FACE_DIR, exist_ok=True)

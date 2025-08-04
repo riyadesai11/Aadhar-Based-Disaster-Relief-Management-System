@@ -17,7 +17,6 @@ ADMIN_LABEL_MAP_FILE = "admin_label_map.npy"
 BEN_MODEL_FILE = "ben_model.yml"
 BEN_LABEL_MAP_FILE = "ben_label_map.npy"
 
-ADMIN_PHONE = '+917774957508'
 
 # Init dirs
 os.makedirs(ADMIN_FACE_DIR, exist_ok=True)
