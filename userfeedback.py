@@ -13,20 +13,10 @@ BEN_LABEL_MAP_FILE = "beneficiary_labels.csv"
 AADHAAR_DB_FILE = "aadhaar_data.csv"
 USER_FEEDBACK_FILE = "user_feedback.csv"
 
-# Twilio Config
-TWILIO_SID = 'ACacbdef3f75cd1985fe160c8cd9499e5e'
-TWILIO_AUTH_TOKEN = '43c7005f31b4672e12ad0f88098cd1e5'
-TWILIO_PHONE_NUMBER = '+19713877492'
 ADMIN_PHONE_NUMBER = '+917774957508'
 
 # === Helper Functions ===
 
-def send_sms_to_admin(message):
-    try:
-        client = Client(TWILIO_SID, TWILIO_AUTH_TOKEN)
-        client.messages.create(body=message, from_=TWILIO_PHONE_NUMBER, to=ADMIN_PHONE_NUMBER)
-    except Exception as e:
-        st.error(f"SMS Error: {e}")
 
 def train_face_model(face_dir, model_file, label_map_file):
     recognizer = cv2.face.LBPHFaceRecognizer_create()
@@ -184,10 +174,7 @@ elif menu == "User Login":
                     df = new
                 df.to_csv(USER_FEEDBACK_FILE, index=False)
 
-                send_sms_to_admin(f"Feedback from {st.session_state['name']} ({aadhaar_id}): Received - {new['feedback'][0]}, Needed - {new['resources_needed'][0]}")
-                st.success("✅ Feedback submitted successfully!")
-                st.session_state["verified"] = False  # Reset session state
-
+                
         elif feedback_exists:
             st.info("Feedback already submitted for this Aadhaar ID.")
 

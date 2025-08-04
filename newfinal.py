@@ -20,10 +20,6 @@ ADMIN_LABEL_MAP_FILE = "admin_label_map.npy"
 BEN_MODEL_FILE = "ben_model.yml"
 BEN_LABEL_MAP_FILE = "ben_label_map.npy"
 
-# Twilio SMS Settings (replace with your own credentials)
-TWILIO_SID = 'ACacbdef3f75cd1985fe160c8cd9499e5e'
-TWILIO_AUTH_TOKEN = '43c7005f31b4672e12ad0f88098cd1e5'
-TWILIO_FROM = '+19713877492'
 ADMIN_PHONE = '+917774957508'
 
 # Init dirs
@@ -34,11 +30,6 @@ face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_fronta
 
 # === Helper Functions ===
 
-def send_sms(to, msg):
-    try:
-        Client(TWILIO_SID, TWILIO_AUTH_TOKEN).messages.create(body=msg, from_=TWILIO_FROM, to=to)
-    except Exception as e:
-        print("SMS Error:", e)
 
 def capture_face_and_save(folder, label):
     os.makedirs(folder, exist_ok=True)
@@ -320,12 +311,6 @@ class AdminDashboard(QWidget):
         if not resources:
             QMessageBox.warning(self, "Error", "Enter resource details.")
             return
-        # Check if already allocated
-        if not self.allocation_log[self.allocation_log.aadhaar_id == aid].empty:
-            msg = f"Resources already allocated to Aadhaar ID {aid}."
-            send_sms(ADMIN_PHONE, msg)
-            QMessageBox.warning(self, "Duplicate Allocation", msg)
-            return
         # Verify face before allocation
         train_face_model(BENEFICIARY_FACE_DIR, BEN_MODEL_FILE, BEN_LABEL_MAP_FILE)
         success, msg = recognize_face(BEN_MODEL_FILE, BEN_LABEL_MAP_FILE, aid)
@@ -382,16 +367,7 @@ class AdminDashboard(QWidget):
             self.allocation_log.to_csv(fname, index=False)
             QMessageBox.information(self, "Exported", f"Summary exported to {fname}")
 
-    def send_summary_sms(self):
-        if self.allocation_log.empty:
-            QMessageBox.information(self, "Send SMS", "No allocations to send.")
-            return
-        summary = "Allocation Summary:\n"
-        for i, row in self.allocation_log.iterrows():
-            summary += f"{row['aadhaar_id']}: {row['resources']}\n"
-        send_sms(ADMIN_PHONE, summary)
-        QMessageBox.information(self, "SMS Sent", "Summary sent to admin phone.")
-
+    
     # === Scam Detection Tab ===
     def scam_detection_tab(self):
         tab = QWidget()

@@ -20,9 +20,6 @@ BEN_MODEL_FILE = "ben_model.yml"
 BEN_LABEL_MAP_FILE = "ben_label_map.npy"
 ADMIN_SCAM_PASS = "admin@1074"
 
-TWILIO_SID = 'ACacbdef3f75cd1985fe160c8cd9499e5e'
-TWILIO_AUTH_TOKEN = '43c7005f31b4672e12ad0f88098cd1e5'
-TWILIO_FROM = '+19713877492'
 ADMIN_PHONE = '+917774957508'
 
 os.makedirs(ADMIN_FACE_DIR, exist_ok=True)
@@ -53,11 +50,6 @@ def set_background(image_path):
     """
     st.markdown(bg_style, unsafe_allow_html=True)
 
-def send_sms(to, msg):
-    try:
-        Client(TWILIO_SID, TWILIO_AUTH_TOKEN).messages.create(body=msg, from_=TWILIO_FROM, to=to)
-    except Exception as e:
-        st.error(f"SMS Error: {e}")
 
 def capture_face_and_save(folder, label):
     path = os.path.join(folder, f"{label}.jpg")
@@ -218,9 +210,6 @@ if st.session_state.get("admin_logged_in") and menu == "Distributor Login":
                 st.error("Please select at least one resource.")
             elif not st.session_state.get("face_verified"):
                 st.error("Face not verified")
-            elif not alloc_log[alloc_log.aadhaar_id == aid].empty:
-                send_sms(ADMIN_PHONE, f"Duplicate allocation attempt: {aid}")
-                st.warning("Already allocated.")
             else:
                 row = {
                     "aadhaar_id": aid,
@@ -240,9 +229,7 @@ if st.session_state.get("admin_logged_in") and menu == "Distributor Login":
             st.download_button("Download Allocation Log", alloc_log.to_csv(index=False), "allocation_log.csv")
             if st.button("Send Summary SMS"):
                 msg = "\n".join(f"{row.aadhaar_id}: {row.resources}" for _, row in alloc_log.iterrows())
-                send_sms(ADMIN_PHONE, msg)
-                st.success("Summary SMS sent.")
-
+               
 # === Admin Login ===
 elif menu == "Admin Login":
     st.subheader("🕵️‍♂️Admin Login")

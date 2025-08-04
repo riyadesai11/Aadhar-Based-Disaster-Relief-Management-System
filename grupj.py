@@ -17,10 +17,6 @@ ADMIN_LABEL_MAP_FILE = "admin_label_map.npy"
 BEN_MODEL_FILE = "ben_model.yml"
 BEN_LABEL_MAP_FILE = "ben_label_map.npy"
 
-# Twilio SMS Settings
-TWILIO_SID = 'ACacbdef3f75cd1985fe160c8cd9499e5e'
-TWILIO_AUTH_TOKEN = '43c7005f31b4672e12ad0f88098cd1e5'
-TWILIO_FROM = '+19713877492'
 ADMIN_PHONE = '+917774957508'
 
 # Init dirs
@@ -31,11 +27,6 @@ face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_fronta
 
 # === Helper Functions ===
 
-def send_sms(to, msg):
-    try:
-        Client(TWILIO_SID, TWILIO_AUTH_TOKEN).messages.create(body=msg, from_=TWILIO_FROM, to=to)
-    except Exception as e:
-        print("SMS Error:", e)
 
 def capture_face_and_save(folder, label):
     os.makedirs(folder, exist_ok=True)
@@ -255,10 +246,6 @@ class AadhaarApp(QWidget):
         if self.aadhaar_id not in self.aadhaar_db:
             QMessageBox.warning(self, "Invalid", "Aadhaar ID not found.")
             return
-        if self.aadhaar_id in self.allocation_log["aadhaar_id"].values:
-            send_sms(self.aadhaar_db[self.aadhaar_id]["phone"], f"Repeated attempt by {self.aadhaar_id}")
-            QMessageBox.warning(self, "Duplicate", "Already allocated. Alert sent.")
-            return
         self.name = self.aadhaar_db[self.aadhaar_id]["name"]
         face_file = os.path.join(BENEFICIARY_FACE_DIR, f"{self.aadhaar_id}.jpg")
         if not os.path.exists(face_file):
@@ -300,12 +287,7 @@ class AadhaarApp(QWidget):
             self.allocation_log.to_csv(fname, index=False)
             QMessageBox.information(self, "Exported", f"Saved to {fname}")
 
-    def send_summary(self):
-        msg = "\n".join([f"{row['name']} ({row['aadhaar_id']}): {row['resources']}" for _, row in self.allocation_log.iterrows()])
-        if msg:
-            send_sms(ADMIN_PHONE, "Relief Summary:\n" + msg[:1500])
-            QMessageBox.information(self, "Sent", "Summary sent to admin.")
-
+    
 # === Main Entry ===
 if __name__ == "__main__":
     app = QApplication(sys.argv)
